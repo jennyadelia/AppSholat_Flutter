@@ -9,7 +9,6 @@ import 'package:intl/intl.dart';
 import 'package:jadwal_sholat/page/page_list_jadwal.dart';
 import 'package:jadwal_sholat/page/page_fitur_islami.dart';
 import 'package:lottie/lottie.dart';
-
 import '../model/model_adzan.dart';
 import '../tools/tools.dart';
 
@@ -47,12 +46,17 @@ class _PageHomeState extends State<PageHome> {
   }
 
   Future getLocation() async {
-    Position position = await getGeoLocationPosition();
-    setState(() {
-      strLatLong = '${position.latitude}, ${position.longitude}';
-    });
-
-    getAddressFromLongLat(position);
+    try {
+      Position position = await getGeoLocationPosition();
+      setState(() {
+        strLatLong = '${position.latitude}, ${position.longitude}';
+      });
+      getAddressFromLongLat(position);
+    } catch (e) {
+      setState(() {
+        strAlamat = 'Gagal mendapatkan lokasi';
+      });
+    }
   }
 
   Future<Position> getGeoLocationPosition() async {
@@ -60,7 +64,6 @@ class _PageHomeState extends State<PageHome> {
     LocationPermission permission;
 
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
-
     if (!serviceEnabled) {
       await Geolocator.openLocationSettings();
       return Future.error('Location service Not Enabled');
@@ -160,10 +163,7 @@ class _PageHomeState extends State<PageHome> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(
-                Icons.info_outline,
-                color: Color(0xFF1F1F1F)
-            ),
+            icon: const Icon(Icons.info_outline, color: Color(0xFF1F1F1F)),
             onPressed: () {},
           ),
         ],
@@ -173,14 +173,14 @@ class _PageHomeState extends State<PageHome> {
           Stack(
             children: [
               Container(
-                margin: EdgeInsets.fromLTRB(10, 10, 10, 10),
+                margin: const EdgeInsets.fromLTRB(10, 10, 10, 10),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.1),
                       blurRadius: 5,
-                      offset: Offset(0, 4),
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
@@ -199,8 +199,8 @@ class _PageHomeState extends State<PageHome> {
                 child: Align(
                   alignment: Alignment.center,
                   child: Text(
-                    strTimeNow!,
-                    style: TextStyle(
+                    strTimeNow ?? '--:--:--',
+                    style: const TextStyle(
                       fontSize: 64,
                       color: Color(0xFFFFB030),
                       fontWeight: FontWeight.bold,
@@ -214,15 +214,15 @@ class _PageHomeState extends State<PageHome> {
                   children: [
                     Text(
                       strDate,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 18,
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     Container(color: Colors.white, height: 2, width: 250),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     Text(
                       VariableGlobal.strInfoTime,
                       style: const TextStyle(
@@ -242,9 +242,7 @@ class _PageHomeState extends State<PageHome> {
                   width: size.width,
                   decoration: const BoxDecoration(
                     color: Color(0x45FFFFFF),
-                    borderRadius: BorderRadius.all(
-                        Radius.circular(10)
-                    ),
+                    borderRadius: BorderRadius.all(Radius.circular(10)),
                   ),
                   child: Row(
                     children: [
@@ -257,10 +255,7 @@ class _PageHomeState extends State<PageHome> {
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(
-                            left: 10,
-                            right: 10
-                        ),
+                        padding: const EdgeInsets.only(left: 10, right: 10),
                         child: Text(
                           strAlamat,
                           style: const TextStyle(
@@ -284,352 +279,210 @@ class _PageHomeState extends State<PageHome> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
-            child: SizedBox(
-              height: size.height * 0.55,
-              child: FutureBuilder(
-                future: prayerFuture,
-                builder: (BuildContext context, snapshot) {
-                  if (!snapshot.hasData) {
-                    return Lottie.asset(
-                      'assets/raw/no_connection.json',
-                      width: size.width,
-                      height: size.height,
-                    );
-                  }
-                  else {
-                    if (!snapshot.hasData) {
-                      SizedBox(
-                        height: size.height / 1.3,
-                        child: Center(
-                          child: Text(
-                            "Ups, Error ${snapshot.error}",
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black,
-                            ),
-                          ),
+            // PERBAIKAN 1: SizedBox(height: size.height * 0.55) DIHAPUS
+            child: FutureBuilder(
+              future: prayerFuture,
+              builder: (BuildContext context, snapshot) {
+                // PERBAIKAN 2: Logika FutureBuilder dirapikan
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Lottie.asset(
+                    'assets/raw/no_connection.json', // Sebaiknya ganti dengan animasi loading
+                    width: size.width,
+                    height: 200, // Diberi tinggi agar tidak infinite
+                  );
+                } else if (snapshot.hasError) {
+                  return SizedBox(
+                    height: 200,
+                    child: Center(
+                      child: Text(
+                        "Ups, Error: ${snapshot.error}",
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.red,
                         ),
-                      );
-                    }
-                    else {
-                      var items = snapshot.data as ModelAdzan;
+                      ),
+                    ),
+                  );
+                } else if (!snapshot.hasData) {
+                  return const SizedBox(
+                    height: 200,
+                    child: Center(child: Text("Data tidak ditemukan")),
+                  );
+                } else {
+                  var items = snapshot.data as ModelAdzan;
 
-                      var now = DateTime.now();
-                      int dateHours = 0;
-                      var formatterHour = DateFormat('HHmm');
-                      dateHours = int.parse('1${formatterHour.format(now)}');
+                  var now = DateTime.now();
+                  int dateHours = 0;
+                  var formatterHour = DateFormat('HHmm');
+                  dateHours = int.parse('1${formatterHour.format(now)}');
 
-                      if (dateHours >= int.parse('1${items.strImsak.toString().replaceAll(':', '')}',)
-                          && dateHours < int.parse('1${items.strSubuh.toString().replaceAll(':', '')}')) {
-                        VariableGlobal.strInfoTime = 'Saatnya Imsak';
-                      }
-                      else if (dateHours >= int.parse('1${items.strSubuh.toString().replaceAll(':', '')}',)
-                          && dateHours < int.parse('1${items.strFajar.toString().replaceAll(':', '')}')) {
-                        VariableGlobal.strInfoTime = 'Menuju Waktu Subuh';
-                      }
-                      else if (dateHours >= int.parse('1${items.strFajar.toString().replaceAll(':', '')}',)
-                          && dateHours < int.parse('1${items.strZuhur.toString().replaceAll(':', '')}')) {
-                        VariableGlobal.strInfoTime = 'Menuju Waktu Zuhur';
-                      }
-                      else if (dateHours >= int.parse('1${items.strZuhur.toString().replaceAll(':', '')}')
-                          && dateHours < int.parse('1${items.strAshar.toString().replaceAll(':', '')}')) {
-                        VariableGlobal.strInfoTime = 'Menuju Waktu Ashar';
-                      }
-                      else if (dateHours >= int.parse('1${items.strAshar.toString().replaceAll(':', '')}')
-                          && dateHours < int.parse('1${items.strMaghrib.toString().replaceAll(':', '')}')) {
-                        VariableGlobal.strInfoTime = 'Menuju Waktu Maghrib';
-                      }
-                      else if (dateHours >= int.parse('1${items.strMaghrib.toString().replaceAll(':', '')}')
-                          && dateHours < int.parse('1${items.strIsya.toString().replaceAll(':', '')}')) {
-                        VariableGlobal.strInfoTime = 'Menuju Waktu Isya';
-                      }
-                      else {
-                        VariableGlobal.strInfoTime = "Selamat Beristirahat 😊";
-                      }
+                  // Logika pengecekan waktu (bisa juga menggunakan VariableGlobal.updateInfoTime)
+                  if (dateHours >=
+                          int.parse(
+                            '1${items.strImsak.toString().replaceAll(':', '')}',
+                          ) &&
+                      dateHours <
+                          int.parse(
+                            '1${items.strSubuh.toString().replaceAll(':', '')}',
+                          )) {
+                    VariableGlobal.strInfoTime = 'Saatnya Imsak';
+                  } else if (dateHours >=
+                          int.parse(
+                            '1${items.strSubuh.toString().replaceAll(':', '')}',
+                          ) &&
+                      dateHours <
+                          int.parse(
+                            '1${items.strFajar.toString().replaceAll(':', '')}',
+                          )) {
+                    VariableGlobal.strInfoTime = 'Menuju Waktu Subuh';
+                  } else if (dateHours >=
+                          int.parse(
+                            '1${items.strFajar.toString().replaceAll(':', '')}',
+                          ) &&
+                      dateHours <
+                          int.parse(
+                            '1${items.strZuhur.toString().replaceAll(':', '')}',
+                          )) {
+                    VariableGlobal.strInfoTime = 'Menuju Waktu Zuhur';
+                  } else if (dateHours >=
+                          int.parse(
+                            '1${items.strZuhur.toString().replaceAll(':', '')}',
+                          ) &&
+                      dateHours <
+                          int.parse(
+                            '1${items.strAshar.toString().replaceAll(':', '')}',
+                          )) {
+                    VariableGlobal.strInfoTime = 'Menuju Waktu Ashar';
+                  } else if (dateHours >=
+                          int.parse(
+                            '1${items.strAshar.toString().replaceAll(':', '')}',
+                          ) &&
+                      dateHours <
+                          int.parse(
+                            '1${items.strMaghrib.toString().replaceAll(':', '')}',
+                          )) {
+                    VariableGlobal.strInfoTime = 'Menuju Waktu Maghrib';
+                  } else if (dateHours >=
+                          int.parse(
+                            '1${items.strMaghrib.toString().replaceAll(':', '')}',
+                          ) &&
+                      dateHours <
+                          int.parse(
+                            '1${items.strIsya.toString().replaceAll(':', '')}',
+                          )) {
+                    VariableGlobal.strInfoTime = 'Menuju Waktu Isya';
+                  } else {
+                    VariableGlobal.strInfoTime = "Selamat Beristirahat 😊";
+                  }
 
-                      return Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                            ),
-                            child: Text(
-                              'Jadwal Sholat Hari ini:',
-                              textAlign: TextAlign.left,
-                              style: TextStyle(
-                                color: Color(0xFF1F1F1F),
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 20),
-                          Expanded(
-                            child: ListView(
-                              physics: NeverScrollableScrollPhysics(),
-                              shrinkWrap: true,
-                              padding: EdgeInsets.symmetric(horizontal: 20),
-                              children: [
-                                Row(
-                                  children: [
-                                    Lottie.asset(
-                                      'assets/raw/raw_imsak.json',
-                                      width: 50,
-                                      height: 50,
-                                    ),
-                                    SizedBox(width: 20),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Waktu Imsak',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            color: Color(0xFF353C4C),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        Text(
-                                          items.strImsak.toString(),
-                                          style: const TextStyle(
-                                            fontSize: 16,
-                                            color: Color(0xFF353C4C),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 10),
-                                Row(
-                                  children: [
-                                    Lottie.asset(
-                                      'assets/raw/raw_subuh.json',
-                                      width: 50,
-                                      height: 50,
-                                    ),
-                                    SizedBox(width: 20),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Waktu Subuh',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            color: Color(0xFF353C4C),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        Text(
-                                          items.strSubuh.toString(),
-                                          style: const TextStyle(
-                                            fontSize: 16,
-                                            color: Color(0xFF353C4C),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 10),
-                                Row(
-                                  children: [
-                                    Lottie.asset(
-                                      'assets/raw/raw_terbit.json',
-                                      width: 50,
-                                      height: 50,
-                                    ),
-                                    SizedBox(width: 20),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Waktu Fajar',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            color: Color(0xFF353C4C),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        Text(
-                                          items.strFajar.toString(),
-                                          style: const TextStyle(
-                                            fontSize: 16,
-                                            color: Color(0xFF353C4C),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 10),
-                                Row(
-                                  children: [
-                                    Lottie.asset(
-                                      'assets/raw/raw_zuhur.json',
-                                      width: 50,
-                                      height: 50,
-                                    ),
-                                    SizedBox(width: 20),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Waktu Zuhur',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            color: Color(0xFF353C4C),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        Text(
-                                          items.strZuhur.toString(),
-                                          style: const TextStyle(
-                                            fontSize: 16,
-                                            color: Color(0xFF353C4C),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 10),
-                                Row(
-                                  children: [
-                                    Lottie.asset(
-                                      'assets/raw/raw_ashar.json',
-                                      width: 50,
-                                      height: 50,
-                                    ),
-                                    SizedBox(width: 20),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Waktu Ashar',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            color: Color(0xFF353C4C),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        Text(
-                                          items.strAshar.toString(),
-                                          style: const TextStyle(
-                                            fontSize: 16,
-                                            color: Color(0xFF353C4C),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 10),
-                                Row(
-                                  children: [
-                                    Lottie.asset(
-                                      'assets/raw/raw_maghrib.json',
-                                      width: 50,
-                                      height: 50,
-                                    ),
-                                    SizedBox(width: 20),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Waktu Maghrib',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            color: Color(0xFF353C4C),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        Text(
-                                          items.strMaghrib.toString(),
-                                          style: const TextStyle(
-                                            fontSize: 16,
-                                            color: Color(0xFF353C4C),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 10),
-                                Row(
-                                  children: [
-                                    Lottie.asset(
-                                      'assets/raw/raw_isya.json',
-                                      width: 50,
-                                      height: 50,
-                                    ),
-                                    SizedBox(width: 20),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Waktu Isya',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            color: Color(0xFF353C4C),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                        Text(
-                                          items.strIsya.toString(),
-                                          style: const TextStyle(
-                                            fontSize: 16,
-                                            color: Color(0xFF353C4C),
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 10),
-                              ],
-                            ),
-                          ),
-                        ],
-                      );
-                    }
-                    return SizedBox(
-                      height: size.height / 1.3,
-                      child: const Center(
-                        child: CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            Color(0xFF718355),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    // PERBAIKAN 3: mainAxisAlignment: MainAxisAlignment.spaceAround DIHAPUS
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.only(left: 20, right: 20, top: 20),
+                        child: Text(
+                          'Jadwal Sholat Hari ini:',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            color: Color(0xFF1F1F1F),
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
-                    );
-                  }
-                },
-              ),
+                      const SizedBox(height: 20),
+                      // PERBAIKAN 4: Expanded DIHAPUS
+                      ListView(
+                        physics: const NeverScrollableScrollPhysics(),
+                        shrinkWrap: true,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        children: [
+                          _buildSholatRow(
+                            'assets/raw/raw_imsak.json',
+                            'Waktu Imsak',
+                            items.strImsak.toString(),
+                          ),
+                          const SizedBox(height: 15),
+                          _buildSholatRow(
+                            'assets/raw/raw_subuh.json',
+                            'Waktu Subuh',
+                            items.strSubuh.toString(),
+                          ),
+                          const SizedBox(height: 15),
+                          _buildSholatRow(
+                            'assets/raw/raw_terbit.json',
+                            'Waktu Fajar',
+                            items.strFajar.toString(),
+                          ),
+                          const SizedBox(height: 15),
+                          _buildSholatRow(
+                            'assets/raw/raw_zuhur.json',
+                            'Waktu Zuhur',
+                            items.strZuhur.toString(),
+                          ),
+                          const SizedBox(height: 15),
+                          _buildSholatRow(
+                            'assets/raw/raw_ashar.json',
+                            'Waktu Ashar',
+                            items.strAshar.toString(),
+                          ),
+                          const SizedBox(height: 15),
+                          _buildSholatRow(
+                            'assets/raw/raw_maghrib.json',
+                            'Waktu Maghrib',
+                            items.strMaghrib.toString(),
+                          ),
+                          const SizedBox(height: 15),
+                          _buildSholatRow(
+                            'assets/raw/raw_isya.json',
+                            'Waktu Isya',
+                            items.strIsya.toString(),
+                          ),
+                          const SizedBox(
+                            height: 20,
+                          ), // Padding bawah di dalam Card
+                        ],
+                      ),
+                    ],
+                  );
+                }
+              },
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 90),
+            padding: const EdgeInsets.fromLTRB(
+              14,
+              0,
+              14,
+              90,
+            ), // Padding 90 agar tidak tertutup FAB
             child: Card(
               child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 8,
+                ),
                 leading: const CircleAvatar(
                   backgroundColor: Color(0xFFEAF0E4),
-                  child: Icon(Icons.auto_awesome_rounded, color: Color(0xFF526B45)),
+                  child: Icon(
+                    Icons.auto_awesome_rounded,
+                    color: Color(0xFF526B45),
+                  ),
                 ),
-                title: const Text('Fitur Islami', style: TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: const Text('Arah kiblat, kalender Hijriah, Asmaul Husna, dan Al-Qur’an'),
+                title: const Text(
+                  'Fitur Islami',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: const Text(
+                  'Arah kiblat, kalender Hijriah, Asmaul Husna, dan Al-Qur’an',
+                ),
                 trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PageFiturIslami())),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const PageFiturIslami()),
+                ),
               ),
             ),
           ),
@@ -639,10 +492,7 @@ class _PageHomeState extends State<PageHome> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-                builder: (context) =>
-                const PageListJadwal()
-            ),
+            MaterialPageRoute(builder: (context) => const PageListJadwal()),
           );
         },
         label: const Text(
@@ -662,41 +512,77 @@ class _PageHomeState extends State<PageHome> {
       ),
     );
   }
+
+  // PERBAIKAN 5: Membuat Widget Helper untuk merapikan kode (DRY - Don't Repeat Yourself)
+  Widget _buildSholatRow(String lottiePath, String title, String time) {
+    return Row(
+      children: [
+        Lottie.asset(lottiePath, width: 50, height: 50),
+        const SizedBox(width: 20),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontSize: 16, color: Color(0xFF353C4C)),
+              textAlign: TextAlign.center,
+            ),
+            Text(
+              time,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight:
+                    FontWeight.bold, // Dibuat bold agar jam lebih menonjol
+                color: Color(0xFF353C4C),
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
-  class VariableGlobal {
+class VariableGlobal {
   static String strInfoTime = "Memuat...";
 
   static void updateInfoTime(int dateHours, dynamic items) {
-  if (dateHours >= int.parse('1${items.strImsak.toString().replaceAll(':', '')}') &&
-  dateHours < int.parse('1${items.strSubuh.toString().replaceAll(':', '')}')) {
-  strInfoTime = 'Saatnya Imsak';
+    if (dateHours >=
+            int.parse('1${items.strImsak.toString().replaceAll(':', '')}') &&
+        dateHours <
+            int.parse('1${items.strSubuh.toString().replaceAll(':', '')}')) {
+      strInfoTime = 'Saatnya Imsak';
+    } else if (dateHours >=
+            int.parse('1${items.strSubuh.toString().replaceAll(':', '')}') &&
+        dateHours <
+            int.parse('1${items.strFajar.toString().replaceAll(':', '')}')) {
+      strInfoTime = 'Menuju Waktu Subuh';
+    } else if (dateHours >=
+            int.parse('1${items.strFajar.toString().replaceAll(':', '')}') &&
+        dateHours <
+            int.parse('1${items.strZuhur.toString().replaceAll(':', '')}')) {
+      strInfoTime = 'Menuju Waktu Zuhur';
+    } else if (dateHours >=
+            int.parse('1${items.strZuhur.toString().replaceAll(':', '')}') &&
+        dateHours <
+            int.parse('1${items.strAshar.toString().replaceAll(':', '')}')) {
+      strInfoTime = 'Menuju Waktu Ashar';
+    } else if (dateHours >=
+            int.parse('1${items.strAshar.toString().replaceAll(':', '')}') &&
+        dateHours <
+            int.parse('1${items.strMaghrib.toString().replaceAll(':', '')}')) {
+      strInfoTime = 'Menuju Waktu Maghrib';
+    } else if (dateHours >=
+            int.parse('1${items.strMaghrib.toString().replaceAll(':', '')}') &&
+        dateHours <
+            int.parse('1${items.strIsya.toString().replaceAll(':', '')}')) {
+      strInfoTime = 'Menuju Waktu Isya';
+    } else {
+      strInfoTime = "Selamat Beristirahat 😊";
+    }
   }
-  else if (dateHours >= int.parse('1${items.strSubuh.toString().replaceAll(':', '')}') &&
-  dateHours < int.parse('1${items.strFajar.toString().replaceAll(':', '')}')) {
-  strInfoTime = 'Menuju Waktu Subuh';
-  }
-  else if (dateHours >= int.parse('1${items.strFajar.toString().replaceAll(':', '')}') &&
-  dateHours < int.parse('1${items.strZuhur.toString().replaceAll(':', '')}')) {
-  strInfoTime = 'Menuju Waktu Zuhur';
-  }
-  else if (dateHours >= int.parse('1${items.strZuhur.toString().replaceAll(':', '')}') &&
-  dateHours < int.parse('1${items.strAshar.toString().replaceAll(':', '')}')) {
-  strInfoTime = 'Menuju Waktu Ashar';
-  }
-  else if (dateHours >= int.parse('1${items.strAshar.toString().replaceAll(':', '')}') &&
-  dateHours < int.parse('1${items.strMaghrib.toString().replaceAll(':', '')}')) {
-  strInfoTime = 'Menuju Waktu Maghrib';
-  }
-  else if (dateHours >= int.parse('1${items.strMaghrib.toString().replaceAll(':', '')}') &&
-  dateHours < int.parse('1${items.strIsya.toString().replaceAll(':', '')}')) {
-  strInfoTime = 'Menuju Waktu Isya';
-  }
-  else {
-  strInfoTime = "Selamat Beristirahat 😊";
-  }
-  }
-  }
+}
 
 class GetDateToday {
   static String getDateToday3() {

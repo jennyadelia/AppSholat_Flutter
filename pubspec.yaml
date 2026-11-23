@@ -1,24 +1,36 @@
 name: jadwal_sholat
-description: 'A new flutter project.'
-publish_to: 'none'
+description: "Aplikasi Jadwal Sholat Modern."
+publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.8.1
+  sdk: ^3.8.1 # Pastikan versi Flutter Anda mendukung ini
 
 dependencies:
   flutter:
     sdk: flutter
+
+  # Wajib ditambahkan untuk format tanggal Indonesia dan lokalisasi
+  flutter_localizations:
+    sdk: flutter
+
+  # Dependensi bawaan & UI
   cupertino_icons: ^1.0.8
+  google_fonts: ^6.2.1 # Untuk font modern (Poppins/Inter)
+
+  # Dependensi Lokasi & API
   dropdown_search: ^5.0.6
   geocoding: ^4.0.0
   geolocator: ^14.0.2
   http: ^1.5.0
+
+  # Dependensi Fitur Tambahan
   intl: ^0.20.2
   lottie: ^3.3.1
   flutter_compass: ^0.8.1
   hijri: ^3.0.1
   quran: ^1.4.1
+  shared_preferences: ^2.3.2 # Untuk menyimpan status download/pengaturan user
 
 dev_dependencies:
   flutter_test:
@@ -28,6 +40,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # Aset-aset (Pastikan folder dan file ini benar-benar ada di project Anda)
   assets:
     - assets/data/
     - assets/images/

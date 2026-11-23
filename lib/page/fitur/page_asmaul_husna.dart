@@ -8,6 +8,8 @@ class PageAsmaulHusna extends StatefulWidget {
 
 class _PageAsmaulHusnaState extends State<PageAsmaulHusna> {
   String query = '';
+  final Color primaryGreen = const Color(0xFF526B45);
+
   static const names = <_Name>[
     _Name('الرَّحْمَنُ', 'Ar-Rahman', 'Maha Pengasih'),
     _Name('الرَّحِيمُ', 'Ar-Rahim', 'Maha Penyayang'),
@@ -93,7 +95,11 @@ class _PageAsmaulHusnaState extends State<PageAsmaulHusna> {
     _Name('العَفُوُّ', 'Al-Afuww', 'Maha Pemaaf'),
     _Name('الرَّؤُوفُ', 'Ar-Ra’uf', 'Maha Pengasih'),
     _Name('مَالِكُ الْمُلْكِ', 'Malikul Mulk', 'Maha Penguasa Kerajaan'),
-    _Name('ذُو الْجَلَالِ وَالإِكْرَامِ', 'Dzul Jalali wal Ikram', 'Maha Pemilik Kebesaran dan Kemuliaan'),
+    _Name(
+      'ذُو الْجَلَالِ وَالإِكْرَامِ',
+      'Dzul Jalali wal Ikram',
+      'Maha Pemilik Kebesaran dan Kemuliaan',
+    ),
     _Name('الْمُقْسِطُ', 'Al-Muqsith', 'Maha Adil'),
     _Name('الْجَامِعُ', 'Al-Jami’', 'Maha Mengumpulkan'),
     _Name('الْغَنِيُّ', 'Al-Ghaniyy', 'Maha Kaya'),
@@ -112,34 +118,162 @@ class _PageAsmaulHusnaState extends State<PageAsmaulHusna> {
 
   @override
   Widget build(BuildContext context) {
-    final filtered = names.where((n) => ('${n.latin} ${n.meaning}').toLowerCase().contains(query.toLowerCase())).toList();
+    final filtered = names
+        .where(
+          (n) => ('${n.latin} ${n.meaning}').toLowerCase().contains(
+            query.toLowerCase(),
+          ),
+        )
+        .toList();
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Asmaul Husna', style: TextStyle(fontWeight: FontWeight.bold))),
-      body: Column(children: [
-        Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 12), child: TextField(
-          onChanged: (v) => setState(() => query = v),
-          decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: 'Cari nama atau arti...', filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none)),
-        )),
-        Expanded(child: ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-          itemCount: filtered.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
-          itemBuilder: (context, index) {
-            final item = filtered[index];
-            final number = names.indexOf(item) + 1;
-            return Card(child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [
-              CircleAvatar(backgroundColor: const Color(0xFFEAF0E4), foregroundColor: const Color(0xFF526B45), child: Text('$number', style: const TextStyle(fontWeight: FontWeight.bold))),
-              const SizedBox(width: 14),
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(item.latin, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-                Text(item.meaning, style: const TextStyle(color: Colors.black54)),
-              ])),
-              const SizedBox(width: 8),
-              Text(item.arabic, textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 24, color: Color(0xFF526B45), fontFamily: 'serif')),
-            ])));
-          },
-        )),
-      ]),
+      backgroundColor: const Color(0xFFF7F8F4), // Background krem terang
+      appBar: AppBar(
+        title: const Text(
+          'Asmaul Husna',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        foregroundColor: const Color(0xFF263326),
+      ),
+      body: Column(
+        children: [
+          // --- SEARCH BAR MODERN ---
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 16),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: TextField(
+                onChanged: (v) => setState(() => query = v),
+                decoration: InputDecoration(
+                  prefixIcon: Icon(Icons.search, color: Colors.grey[500]),
+                  hintText: 'Cari nama atau arti...',
+                  hintStyle: TextStyle(color: Colors.grey[500], fontSize: 14),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                ),
+              ),
+            ),
+          ),
+
+          // --- LIST ASMAUL HUSNA MODERN ---
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              itemCount: filtered.length,
+              separatorBuilder: (_, __) =>
+                  const SizedBox(height: 12), // Jarak antar card
+              itemBuilder: (context, index) {
+                final item = filtered[index];
+                final number = names.indexOf(item) + 1;
+
+                return Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.03),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () {
+                        // Aksi ketika di klik (opsional)
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 16,
+                        ),
+                        child: Row(
+                          children: [
+                            // Nomor Asmaul Husna
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEAF0E4),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  '$number',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: primaryGreen,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+
+                            // Nama Latin & Arti
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    item.latin,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                      color: Color(0xFF1F1F1F),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    item.meaning,
+                                    style: TextStyle(
+                                      color: Colors.grey[600],
+                                      fontSize: 13,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+
+                            // Teks Arab
+                            Text(
+                              item.arabic,
+                              textDirection: TextDirection.rtl,
+                              style: TextStyle(
+                                fontSize: 28,
+                                color: primaryGreen,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'Amiri', // Font Arab
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
