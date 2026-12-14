@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart'; // <-- TAMBAHKAN IMPORT INI
 
 class PageAsmaulHusna extends StatefulWidget {
   const PageAsmaulHusna({super.key});
@@ -120,14 +121,14 @@ class _PageAsmaulHusnaState extends State<PageAsmaulHusna> {
   Widget build(BuildContext context) {
     final filtered = names
         .where(
-          (n) => ('${n.latin} ${n.meaning}').toLowerCase().contains(
+          (n) => ('${n.arabic} ${n.latin} ${n.meaning}').toLowerCase().contains(
             query.toLowerCase(),
           ),
         )
         .toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8F4), // Background krem terang
+      backgroundColor: const Color(0xFFF7F8F4),
       appBar: AppBar(
         title: const Text(
           'Asmaul Husna',
@@ -172,8 +173,7 @@ class _PageAsmaulHusnaState extends State<PageAsmaulHusna> {
             child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
               itemCount: filtered.length,
-              separatorBuilder: (_, __) =>
-                  const SizedBox(height: 12), // Jarak antar card
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final item = filtered[index];
                 final number = names.indexOf(item) + 1;
@@ -194,9 +194,7 @@ class _PageAsmaulHusnaState extends State<PageAsmaulHusna> {
                     color: Colors.transparent,
                     child: InkWell(
                       borderRadius: BorderRadius.circular(16),
-                      onTap: () {
-                        // Aksi ketika di klik (opsional)
-                      },
+                      onTap: () {},
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
@@ -252,15 +250,18 @@ class _PageAsmaulHusnaState extends State<PageAsmaulHusna> {
                             ),
                             const SizedBox(width: 12),
 
-                            // Teks Arab
-                            Text(
-                              item.arabic,
-                              textDirection: TextDirection.rtl,
-                              style: TextStyle(
-                                fontSize: 28,
-                                color: primaryGreen,
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'Amiri', // Font Arab
+                            // Teks Arab (Diperbarui menggunakan Google Fonts)
+                            Flexible(
+                              child: Text(
+                                item.arabic,
+                                textDirection: TextDirection.rtl,
+                                textAlign: TextAlign.right,
+                                style: GoogleFonts.amiri(
+                                  // <-- MENGGUNAKAN GOOGLE FONTS
+                                  fontSize: 30,
+                                  color: primaryGreen,
+                                  height: 1.8,
+                                ),
                               ),
                             ),
                           ],

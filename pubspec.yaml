@@ -31,6 +31,7 @@ dependencies:
   hijri: ^3.0.1
   quran: ^1.4.1
   shared_preferences: ^2.3.2 # Untuk menyimpan status download/pengaturan user
+  provider: ^6.1.5+1
 
 dev_dependencies:
   flutter_test:
